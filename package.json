@@ -1,0 +1,15 @@
+{
+  "name": "the-hollow-manor",
+  "version": "1.0.0",
+  "description": "The Hollow Manor - Realistic 3D Horror Investigation Game",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "npx http-server -p 8080"
+  },
+  "dependencies": {
+    "three": "^0.128.0"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

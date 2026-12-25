@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE HOLLOW MANOR</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #050505;
+            font-family: 'Courier New', Courier, monospace;
+            color: #dcdcdc;
+            user-select: none;
+        }
+        #game-container {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        #crosshair {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 6px;
+            height: 6px;
+            background-color: rgba(255, 255, 255, 0.65);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 10;
+            display: none;
+        }
+        #hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            display: none;
+        }
+        .hud-element {
+            position: absolute;
+            text-shadow: 1px 1px 3px #000;
+        }
+        #timer {
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 28px;
+            font-weight: bold;
+            color: #ff3333;
+            letter-spacing: 2px;
+        }
+        #level-indicator {
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 13px;
+            color: #bbb;
+            letter-spacing: 1px;
+        }
+        #objective {
+            top: 20px;
+            left: 30px;
+            font-size: 15px;
+            max-width: 380px;
+            background: rgba(0,0,0,0.65);
+            padding: 10px 14px;
+            border-left: 4px solid #8b0000;
+        }
+        #clue-counter {
+            top: 20px;
+            right: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #d4af37;
+            background: rgba(0,0,0,0.65);
+            padding: 8px 14px;
+            border: 1px solid #444;
+        }
+        #battery-container {
+            bottom: 30px;
+            right: 30px;
+            width: 160px;
+            height: 18px;
+            background: rgba(0,0,0,0.8);
+            border: 2px solid #444;
+            padding: 2px;
+        }
+        #battery-fill {
+            width: 100%;
+            height: 100%;
+            background: #00ffcc;
+            transition: width 0.1s;
+        }
+        #battery-label {
+            bottom: 54px;
+            right: 30px;
+            font-size: 12px;
+            color: #00ffcc;
+        }
+        #stamina-container {
+            bottom: 30px;
+            left: 30px;
+            width: 160px;
+            height: 12px;
+            background: rgba(0,0,0,0.8);
+            border: 2px solid #444;
+            padding: 2px;
+        }
+        #stamina-fill {
+            width: 100%;
+            height: 100%;
+            background: #ffcc00;
+            transition: width 0.08s;
+        }
+        #stamina-label {
+            bottom: 48px;
+            left: 30px;
+            font-size: 11px;
+            color: #ffcc00;
+        }
+        #stealth-indicator {
+            bottom: 68px;
+            left: 30px;
+            font-size: 13px;
+            background: rgba(0,0,0,0.7);
+            padding: 6px 10px;
+            border-radius: 4px;
+        }
+        #interaction-prompt {
+            position: absolute;
+            top: 56%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 16px;
+            background: rgba(0,0,0,0.78);
+            padding: 6px 14px;
+            border: 1px solid #8b0000;
+            display: none;
+            z-index: 10;
+        }
+        #vignette {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            box-shadow: inset 0 0 100px rgba(0,0,0,0.9);
+            pointer-events: none;
+            z-index: 4;
+        }
+        .overlay-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 10, 10, 0.94);
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .journal-book {
+            width: 80%;
+            max-width: 960px;
+            height: 76%;
+            background: #1e1b18;
+            border: 8px solid #3d2817;
+            display: flex;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            color: #d3c2a8;
+            padding: 36px;
+            position: relative;
+            box-sizing: border-box;
+        }
+        .journal-col {
+            flex: 1;
+            overflow-y: auto;
+        }
+        .btn {
+            background: #2b1d12;
+            color: #d3c2a8;
+            border: 2px solid #5a3d28;
+            padding: 12px 24px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 17px;
+            cursor: pointer;
+            margin: 8px;
+            transition: all 0.2s;
+        }
+        .btn:hover {
+            background: #5a3d28;
+            color: #fff;
+            box-shadow: 0 0 10px #8b0000;
+        }
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            max-width: 680px;
+            margin: 20px 0;
+        }
+        .level-btn {
+            padding: 10px 14px;
+            font-size: 14px;
+            margin: 0;
+        }
+        .settings-panel {
+            background: #171412;
+            border: 2px solid #4a3828;
+            padding: 24px 32px;
+            margin-bottom: 16px;
+            min-width: 320px;
+        }
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 12px 0;
+            gap: 16px;
+        }
+        .controls-hint {
+            margin-top: 24px;
+            font-size: 13px;
+            color: #888;
+            text-align: center;
+            line-height: 1.7;
+        }
+    </style>
+    <script src="./node_modules/three/build/three.min.js"></script>
+</head>
+<body>
+    <div id="game-container"></div>
+    <div id="crosshair"></div>
+    <div id="vignette"></div>
+
+    <div id="hud">
+        <div id="timer" class="hud-element">10:00</div>
+        <div id="level-indicator" class="hud-element">CHAPTER 1/30 — THE GRAND FOYER</div>
+        <div id="objective" class="hud-element">Objective: Explore the Foyer</div>
+        <div id="clue-counter" class="hud-element">CLUES: 0 / 1</div>
+
+        <div id="battery-label" class="hud-element">FLASHLIGHT (100%)</div>
+        <div id="battery-container" class="hud-element">
+            <div id="battery-fill"></div>
+        </div>
+
+        <div id="stealth-indicator" class="hud-element">STAND</div>
+        <div id="stamina-label" class="hud-element">STAMINA</div>
+        <div id="stamina-container" class="hud-element">
+            <div id="stamina-fill"></div>
+        </div>
+
+        <div id="interaction-prompt">[E] Inspect / Collect</div>
+    </div>
+
+    <div id="journal-ui" class="overlay-screen">
+        <div class="journal-book">
+            <div class="journal-col" style="border-right: 2px dashed #4a3828; padding-right: 30px;">
+                <h2 style="color: #8b0000; border-bottom: 2px solid #8b0000; padding-bottom: 10px;">DETECTIVE JOURNAL</h2>
+                <div id="journal-objectives"></div>
+            </div>
+            <div class="journal-col" style="padding-left: 30px;">
+                <h2 style="color: #8b0000; border-bottom: 2px solid #8b0000; padding-bottom: 10px;">EVIDENCE LOG</h2>
+                <div id="journal-evidence"></div>
+            </div>
+            <button class="btn" style="position: absolute; bottom: 20px; right: 30px;" onclick="GameApp.toggleJournal(false)">CLOSE (TAB)</button>
+        </div>
+    </div>
+
+    <div id="menu-ui" class="overlay-screen" style="display: flex;">
+        <h1 style="font-size: 54px; color: #8b0000; text-shadow: 0 0 20px #ff0000; letter-spacing: 6px; margin-bottom: 10px;">THE HOLLOW MANOR</h1>
+        <p style="font-size: 18px; color: #888; margin-bottom: 30px; letter-spacing: 2px;">PSYCHOLOGICAL SURVIVAL HORROR &amp; INVESTIGATION</p>
+        <div>
+            <button class="btn" onclick="GameApp.startNewGame()">NEW GAME</button>
+            <button class="btn" onclick="GameApp.openLevelSelect()">LEVEL SELECT</button>
+        </div>
+        <div class="controls-hint">
+            WASD: Move &nbsp;|&nbsp; Mouse: Look &nbsp;|&nbsp; Shift: Sprint &nbsp;|&nbsp; C: Crouch / Hide<br>
+            E: Inspect / Collect &nbsp;|&nbsp; F: Flashlight &nbsp;|&nbsp; Tab: Journal &nbsp;|&nbsp; ESC / P: Pause
+        </div>
+    </div>
+
+    <div id="level-select-ui" class="overlay-screen">
+        <h2 style="font-size: 32px; color: #8b0000; letter-spacing: 4px; margin-bottom: 8px;">SELECT CHAPTER</h2>
+        <p style="color: #888; margin-bottom: 10px;">Choose any chapter from 1 to 30</p>
+        <div id="level-grid" class="level-grid"></div>
+        <button class="btn" onclick="GameApp.closeLevelSelect()">BACK</button>
+    </div>
+
+    <div id="pause-ui" class="overlay-screen">
+        <h2 style="font-size: 38px; color: #8b0000; letter-spacing: 4px; margin-bottom: 20px;">PAUSED</h2>
+        <div class="settings-panel">
+            <div class="setting-row">
+                <label for="sensitivity-slider">Mouse Sensitivity (<span id="sensitivity-value">4.0</span>)</label>
+                <input id="sensitivity-slider" type="range" min="1" max="10" step="0.5" value="4">
+            </div>
+            <div class="setting-row">
+                <label for="volume-slider">Master Volume (<span id="volume-value">80%</span>)</label>
+                <input id="volume-slider" type="range" min="0" max="100" step="5" value="80">
+            </div>
+        </div>
+        <div>
+            <button class="btn" onclick="GameApp.resumeGame()">RESUME</button>
+            <button class="btn" onclick="GameApp.restartCurrentLevel()">RESTART CHAPTER</button>
+            <button class="btn" onclick="GameApp.returnToMenu()">MAIN MENU</button>
+        </div>
+    </div>
+
+    <div id="end-ui" class="overlay-screen">
+        <h2 id="end-title" style="font-size: 40px; letter-spacing: 4px; margin-bottom: 14px;">INVESTIGATION FAILED</h2>
+        <p id="end-message" style="font-size: 18px; color: #ccc; max-width: 560px; text-align: center; margin-bottom: 30px;"></p>
+        <div>
+            <button id="retry-btn" class="btn" onclick="GameApp.restartCurrentLevel()">RETRY CHAPTER</button>
+            <button class="btn" onclick="GameApp.returnToMenu()">MAIN MENU</button>
+        </div>
+    </div>
+
+    <script type="module" src="src/main.js"></script>
+</body>
+</html>
